@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloraDesk - Gestion de pépinière</title>
+
+  <!-- Polices -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital@0;1&display=swap" rel="stylesheet">
+
+  <!-- Icônes -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+  <!-- Tailwind CSS (généré par "npm run dev" ou "npm run build") -->
+  <link rel="stylesheet" href="dist/output.css">
+</head>
+
+<body class="bg-cream font-sans text-gray-800">
+
+  <!-- ========== HEADER ========== -->
+  <header class="border-b border-sand bg-white">
+    <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-5 lg:px-10">
+      <a href="#" class="font-serif text-3xl text-forest lg:text-4xl">Flora<em class="text-gold">Desk</em></a>
+
+      <nav aria-label="Navigation principale">
+        <ul class="flex gap-8 text-base text-gray-500 lg:text-lg">
+          <li><a href="#tableau" class="text-forest">Tableau de bord</a></li>
+          <li><a href="#inventaire" class="hover:text-forest">Inventaire</a></li>
+          <li><a href="#meteo" class="hover:text-forest">Météo</a></li>
+        </ul>
+      </nav>
+
+      <a href="#modal-plante" id="btn-ajouter" class="rounded-full bg-forest px-6 py-3 text-base text-white hover:opacity-90">
+        <i class="ti ti-plus"></i> Ajouter une plante
+      </a>
+    </div>
+  </header>
+
+  <main class="px-4 py-10 lg:px-10">
+
+    <!-- ========== TABLEAU DE BORD : KPIs + MÉTÉO ========== -->
+  
+    <section id="tableau" class="grid gap-6 lg:grid-cols-3">
+
+      <!-- KPIs -->
+      <div class="flex flex-col justify-between lg:col-span-2">
+        <div>
+          <p class="text-sm uppercase tracking-widest text-gold">Inventaire</p>
+          <h1 class="mt-2 font-serif text-5xl text-forest lg:text-6xl">
+            L'état de votre pépinière, <em class="text-gold">en un coup d'œil.</em>
+          </h1>
+          <p class="mt-4 max-w-2xl text-lg text-gray-500 lg:text-xl">
+            Suivez vos stocks, repérez les plantes en rupture et adaptez l'arrosage à la météo du jour.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+          <div class="rounded-2xl border border-sand bg-white p-6">
+            <p class="text-base text-gray-500"><i class="ti ti-list-details"></i> Références</p>
+            <p id="kpi-references" class="mt-2 font-serif text-5xl text-forest">0</p>
+          </div>
+
+          <div class="rounded-2xl border border-sand bg-white p-6">
+            <p class="text-base text-gray-500"><i class="ti ti-packages"></i> Unités</p>
+            <p id="kpi-quantite" class="mt-2 font-serif text-5xl text-forest">0</p>
+          </div>
+
+          <div class="rounded-2xl bg-forest p-6 text-white">
+            <p class="text-base text-gray-300"><i class="ti ti-coins"></i> Valeur totale</p>
+            <p class="mt-2 font-serif text-5xl"><span id="kpi-valeur">0</span> <span class="text-xl">DH</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Météo -->
+      <aside id="meteo" class="rounded-2xl bg-forest p-6 text-white">
+        <h2 class="flex items-center justify-between text-sm uppercase tracking-widest text-gray-300">
+          Météo de la pépinière 
+        </h2>
+
+        <form id="form-meteo" class="mt-4 flex flex-wrap gap-2">
+          <!-- Recherche par nom de ville -->
+          <label for="recherche-ville" class="sr-only">Rechercher une ville</label>
+          <input type="search" id="recherche-ville" placeholder="Rechercher une ville…" autocomplete="off" class="flex-1 rounded-full bg-white/10 px-4 py-3 text-base text-white">
+           <button type="submit" class="rounded-full bg-yellow-300 px-4 text-forest" aria-label="Rechercher">
+            <i class="ti ti-search"></i>
+          </button>
+          <label for="ville" class="sr-only">Ville</label>
+          <select id="ville" class="w-full rounded-full bg-white/10 px-4 py-3 text-base text-white">
+            <option class="text-black">Rabat</option>
+            <option class="text-black">Casablanca</option>
+            <option class="text-black" >Marrakech</option>
+            <option class="text-black">Agadir</option>
+            <option class="text-black" selected>Safi</option>
+            <option class="text-black">Youssoufia</option>
+            <option class="text-black">Nador</option>
+            <option class="text-black">Meknès</option>
+          </select>
+          
+        </form>
+
+        <!-- Résultat météo -->
+        <div id="meteo-resultat" class="mt-6">
+          <p class="font-serif text-7xl"><span id="temp">...</span>°C</p>
+
+          <div class="mt-4 grid grid-cols-2 gap-3 text-base">
+            <p  class="rounded-xl bg-white/10 p-3"><i class="ti ti-wind"></i> Vent<br><strong id="wind">...</strong> km/h</p>
+            <p class="rounded-xl bg-white/10 p-3"><i class="ti ti-droplet"></i> Pluie<br><strong id="winter">...</strong> mm</p>
+          </div>
+
+          <!-- Erreur (cachée) : affichée quand le fetch échoue -->
+          <p id="meteo-erreur" hidden  class="mt-6  rounded-xl bg-red-500/20 p-3 text-sm text-red-200">
+            <i class="ti ti-alert-circle"></i> Impossible de récupérer la météo. Vérifiez votre connexion et réessayez.
+          </p>
+        </div>
+
+        <!-- Chargement (caché) -->
+        <p id="meteo-chargement" class="mt-6 hidden text-sm text-gray-300">
+          <i class="ti ti-loader-2 animate-spin"></i> Chargement de la météo…
+        </p>
+
+        <!-- Conseil d'entretien selon la météo -->
+        <p class="mt-4 rounded-xl bg-yellow-300/20 p-3 text-base italic text-yellow-200">
+          <i class="ti ti-bulb"></i> <span id="meteo-conseil">Forte chaleur : surveiller l'hydratation.</span>
+        </p>
+      </aside>
+    </section>
+
+    <!-- ========== INVENTAIRE ========== -->
+    <section id="inventaire" class="mt-16">
+      <h2 class="font-serif text-4xl text-forest">Inventaire des plantes</h2>
+
+      <!-- Recherche, filtre, tri -->
+      <div class="mt-6 flex flex-col gap-3 md:flex-row">
+        <label for="recherche" class="sr-only">Rechercher</label>
+        <input type="search" id="recherche" placeholder="Rechercher une plante…"
+               class="flex-1 rounded-full border border-sand bg-white px-5 py-2.5 text-sm focus:border-forest focus:outline-none">
+
+        <label for="filtre-categorie" class="sr-only">Catégorie</label>
+        <select id="filtre-categorie" class="rounded-full border border-sand bg-white px-5 py-2.5 text-sm">
+          <option value="tous">Toutes les catégories</option>
+          <option >Plante d'intérieur</option>
+          <option>Plante ornementale</option>
+          <option>Aromatique</option>
+          <option>Arbre fruitier</option>
+          <option>Succulente</option> 
+        </select>
+
+        <label for="tri" class="sr-only">Trier</label>
+        <select id="tri" class="rounded-full border border-sand bg-white px-5 py-2.5 text-sm">
+          <option value="_sort=name&_order=asc">Nom (A-Z)</option>
+          <option value="_sort=name&_order=desc">Nom (Z-A)</option>
+          <option value="_sort=price&_order=asc">Prix croissant</option>
+          <option value="_sort=price&_order=desc">Prix décroissant</option>
+          <option value="_sort=quantity&_order=asc">Quantité croissant</option>
+          <option value="_sort=quantity&_order=desc">Quantité décroissant</option>
+        </select>
+      </div>
+
+      <!-- Grille des plantes -->
+    <div id="grille-plantes" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+        <!-- Carte 1 -->
+      
+
+      <!-- Aucun résultat (caché) -->
+      <div id="etat-vide" class="mt-8 hidden rounded-2xl border border-dashed border-sand bg-white p-12 text-center">
+        <i class="ti ti-plant-off text-5xl text-gold"></i>
+        <h3 class="mt-4 font-serif text-2xl text-forest">Aucune plante trouvée</h3>
+        <p class="mt-2 text-sm text-gray-500">Essayez un autre nom ou une autre catégorie.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="mt-10 bg-forest py-6 text-center text-sm text-gray-300">
+    © 2026 FloraDesk · Météo : Open-Meteo
+  </footer>
+
+  <!-- ========== MODALE : AJOUTER / MODIFIER (dialog) ========== -->
+  <!-- S'ouvre en JS avec showModal() et se ferme avec close() -->
+  <dialog id="modal-plante" class="w-[calc(100%-2rem)] max-w-lg bg-transparent backdrop:bg-black/50">
+    <div class="w-full max-w-lg rounded-2xl bg-cream p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="font-serif text-2xl text-forest">Ajouter une plante</h2>
+        <a href="#" id="btn-fermer" class="text-2xl text-gray-500" aria-label="Fermer"><i class="ti ti-x"></i></a>
+      </div>
+
+      <form id="form-plante" class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+        <div class="sm:col-span-2">
+          <label for="nom" class="text-sm font-medium">Nom *</label>
+          <input id="nom" type="text" placeholder="Basilic" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+          <p id="erreur-nom" class="mt-1 hidden text-xs text-clay">Nom invalide (lettres uniquement).</p>
+          <p id="erreur-nomExist" class="mt-1 hidden text-xs text-clay">Nom invalide (exsist deja).</p>
+        </div>
+          <div class="sm:col-span-2">
+          <label for="Scinetifique-nom" class="text-sm font-medium">Nom Scientifique *</label>
+          <input id="Scinetifique-nom" type="text" placeholder="Artemisia absinthium" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+          <p id="erreur-Scinetifique-nom" class="mt-1 hidden text-xs text-clay">Nom Scientifique invalide (lettres uniquement).</p>
+        </div>
+
+        <div>
+          <label for="categorie" class="text-sm font-medium">Catégorie *</label>
+          <select id="categorie" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+            <option value="">Choisir…</option>
+            <option>Plante d'intérieur</option>
+            <option>Aromatique</option>
+            <option>Arbre fruitier</option>
+            <option>Succulente</option>
+          </select>
+          <p id="erreur-categorie" class="mt-1 hidden text-xs text-clay">Veuillez choisir une catégorie.</p>
+        </div>
+
+        <div>
+          <label for="exposition" class="text-sm font-medium">Exposition *</label>
+          <select id="exposition" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+            <option value="">Choisir…</option>
+            <option>Plein soleil</option>
+            <option>Mi-ombre</option>
+            <option>Ombre</option>
+          </select>
+          <p id="erreur-exposition" class="mt-1 hidden text-xs text-clay">Veuillez choisir une exposition.</p>
+        </div>
+
+        <div>
+          <label for="quantite" class="text-sm font-medium">Quantité *</label>
+          <input id="quantite" type="number" placeholder="12" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+          <p id="erreur-quantite" class="mt-1 hidden text-xs text-clay">Quantité invalide (nombre entier).</p>
+        </div>
+
+        <div>
+          <label for="prix" class="text-sm font-medium">Prix (DH) *</label>
+          <input id="prix" type="text" placeholder="25" class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+          <p id="erreur-prix" class="mt-1 hidden text-xs text-clay">Prix invalide (ex : 25 ou 25.50).</p>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="image" class="text-sm font-medium">URL image (optionnel)</label>
+          <input id="image" type="url" placeholder="https://..." class="mt-1 w-full rounded-xl border border-sand bg-white px-4 py-2">
+          <p id="erreur-image" class="mt-1 hidden text-xs text-clay">URL d'image invalide.</p>
+        </div>
+
+        <div class="flex justify-end gap-3 sm:col-span-2">
+          <a href="#" id ="annuler" class="rounded-full border border-sand px-5 py-2 text-sm">Annuler</a>
+          <button  id="submit"   disabled  type="submit" class="disabled:cursor-not-allowed disabled:opacity-50 rounded-full bg-forest px-5 py-2 text-sm text-white">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ========== DIALOG : CONFIRMATION DE SUPPRESSION ========== -->
+  <dialog id="dialog-confirmation" class="w-[calc(100%-2rem)] max-w-lg bg-transparent backdrop:bg-black/50" aria-labelledby="confirmation-titre" aria-describedby="confirmation-texte">
+    <div class="w-full rounded-2xl bg-cream p-6">
+      <h2 id="confirmation-titre" class="flex items-center gap-3 font-serif text-2xl text-forest">
+        <i class="ti ti-alert-triangle text-clay"></i> Supprimer cette plante ?
+      </h2>
+      <p id="confirmation-texte" class="mt-2 text-sm text-gray-500">Cette action est définitive et ne peut pas être annulée.</p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button type="button" id="btn-annuler-suppression" class="rounded-full border border-sand px-5 py-2 text-sm">Annuler</button>
+        <button type="button" id="btn-confirmer-suppression" class="rounded-full bg-clay px-5 py-2 text-sm text-white">Supprimer</button>
+      </div>
+    </div>
+  </dialog>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/miseEnSituation.js"></script>
+
+
+</body>
+</html>
