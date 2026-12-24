@@ -1,7 +1,7 @@
 services:
   db:
     image: moyassineba/floradesk-mysql:1.0
-    container_name: floradesk-db
+    container_name: floradesk-admin-db
     ports:
       - "3307:3306"
     volumes:
@@ -10,7 +10,7 @@ services:
 
   phpmyadmin:
     image: phpmyadmin:5.2
-    container_name: floradesk-pma
+    container_name: floradesk-admin-pma
     depends_on:
       db:
         condition: service_healthy
