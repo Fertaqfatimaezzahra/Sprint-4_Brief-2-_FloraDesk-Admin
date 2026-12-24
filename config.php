@@ -6,5 +6,5 @@ $option = [
   try{
      $pdo = new PDO('mysql:host=127.0.0.1;port=3307;dbname=floradesk;charset=utf8mb4','root','root',$option);   //DSN (Data Source Name).
   }catch(PDOException $e){
-    die($e ->getMessage());
+    die($e->getMessage());
   }
