@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FloraDesk Admin</title>
+    <style>
+        .critique {
+            backround-color : #fee2e2;
+            color: #b91c1c;
+        }
+    </style>
 </head>
 <body>
 

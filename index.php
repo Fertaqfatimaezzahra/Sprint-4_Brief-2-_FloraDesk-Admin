@@ -20,7 +20,7 @@ require 'includes/header.php';
 
     <tbody>
         <?php foreach ($plantes as $plante): ?>
-            <tr>
+            <tr class ="<? $plante['sotck']<= $plante['seuil_alerte'] ? 'critique' : '' ?>">
                 <td><?= htmlspecialchars($plante['nom']) ?></td>
                 <td><?= htmlspecialchars($plante['nom_categorie']) ?></td>
                 <td><?= htmlspecialchars($plante['prix']) ?></td>
